@@ -10,6 +10,9 @@ import { PhoneApprovalsWorker } from './approvals/worker.ts';
 import type { Settings } from './settings.ts';
 import { createPublishedPosts } from './tools/published-posts.ts';
 
+/** Warnings go to stderr, because `mastra dev` can hide a log line that arrives together with its own start message. */
+const warn = (message: string, ...details: object[]) => console.error(`[client-approvals] ${message}`, ...details);
+
 export const createApp = (settings: Settings, model: AgentConfig['model'] = settings.model) => {
   const logger = new PinoLogger({ name: 'client-approvals', level: 'info' });
   const database = createClient(settings.database);
@@ -20,7 +23,7 @@ export const createApp = (settings: Settings, model: AgentConfig['model'] = sett
     agent,
     store,
     settings,
-    report: ({ event, ...details }) => logger.info(event, details),
+    report: ({ event, ...details }) => (event === 'needs-a-look' ? warn(event, details) : logger.info(event, details)),
   });
 
   const setup = async () => {
@@ -38,7 +41,7 @@ export const createApp = (settings: Settings, model: AgentConfig['model'] = sett
   const worker = new PhoneApprovalsWorker({
     prepare,
     pass: approvals.run,
-    onFailure: error => logger.error(error instanceof Error ? error.message : String(error)),
+    onFailure: error => warn(error instanceof Error ? error.message : String(error)),
   });
 
   const configuration = {

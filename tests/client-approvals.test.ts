@@ -195,3 +195,28 @@ test('the worker asks by itself and stops when told to', async () => {
   await app.worker.stop();
   assert.equal(app.worker.isRunning, false);
 });
+
+test('a run that stopped partway is named on the error output, which mastra dev does not hide', async t => {
+  const app = await startApp();
+  await askForPost(app);
+  await app.approvals.run();
+  const [review] = await app.store.listPending({ limit: 1 });
+  assert.ok(review);
+  assert.equal(await app.store.claim(review.decisionId, review.runId), 'claimed');
+  await app.store.finish(review.decisionId, 'uncertain', 'The server stopped.');
+  const errorOutput = t.mock.method(console, 'error', () => {});
+  await app.approvals.reportUnresolved();
+  assert.deepEqual(errorOutput.mock.calls[0]?.arguments, [
+    '[client-approvals] needs-a-look',
+    { reason: `Run ${review.runId} stopped partway. The server stopped.` },
+  ]);
+});
+
+test('a key with a line break is refused without repeating it', () => {
+  const key = 'pk_test.sk_\ntest';
+  assert.throws(
+    () => readSettings({ PUSHARY_API_KEY: key }),
+    (error: unknown) =>
+      error instanceof Error && !error.message.includes('sk_') && error.message.includes('line breaks'),
+  );
+});

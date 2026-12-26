@@ -48,6 +48,9 @@ export const createPhoneApprovals = (options: {
   const { agent, store, settings, report } = options;
   let lastChecked: string | undefined;
 
+  const reportNeedsALook = ({ runId }: PusharyAgentReview, reason?: string | null) =>
+    report({ event: 'needs-a-look', reason: `Run ${runId} stopped partway. ${reason ?? ''}`.trim() });
+
   const askApprovers = async (runId: string, toolCallId: string, args: unknown): Promise<readonly string[]> => {
     const alreadyAsked = (await store.listForCall(runId, toolCallId))
       .filter(review => review.actionVersion === DRAFT_VERSION)
@@ -118,7 +121,7 @@ export const createPhoneApprovals = (options: {
     lastChecked = next;
     for (const { review, outcome } of checked) {
       if (outcome.status === 'failed') problems.push(reasonOf(outcome.error));
-      if (outcome.status === 'uncertain') report({ event: 'needs-a-look', reason: outcome.reason ?? 'unknown' });
+      if (outcome.status === 'uncertain') reportNeedsALook(review, outcome.reason);
       if (outcome.status !== 'resumed') continue;
       if (outcome.answer.status !== 'answered') report({ event: 'nobody-answered' });
       else report({ event: outcome.answer.approved ? 'approved' : 'declined', approverId: review.externalId });
@@ -129,7 +132,7 @@ export const createPhoneApprovals = (options: {
   return {
     async reportUnresolved() {
       for (const { review, reason } of await store.listUnresolved()) {
-        report({ event: 'needs-a-look', reason: `Run ${review.runId} stopped partway. ${reason ?? ''}`.trim() });
+        reportNeedsALook(review, reason);
       }
     },
     async run() {

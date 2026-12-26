@@ -51,7 +51,7 @@ Without any keys, `npm test` runs all of these against a scripted model and a lo
 
 The model never decides who is asked. Those IDs come from your settings. The answer is read from Pushary, so the model cannot write its own approval.
 
-If the server stops in the middle of publishing, the template does not publish again by itself, because the post may already be out. At the next start the log says `needs-a-look` with the run's ID.
+If the server stops in the middle of publishing, the template does not publish again by itself, because the post may already be out. The log says `needs-a-look` with the run's ID, and says it again at every start.
 
 ## Customization
 
@@ -60,6 +60,7 @@ If the server stops in the middle of publishing, the template does not publish a
 - Return your draft's revision number instead of `DRAFT_VERSION` in `phone-approvals.ts`. A yes then counts only for the version the client saw. Everyone is asked again about a new version, so build the question from the same draft.
 - Show a picture of the post with `images`. See [Show a picture or a video](https://github.com/Pushary/pushary-mastra#show-a-picture-or-a-video).
 - Set `DATABASE_URL` and `DATABASE_AUTH_TOKEN` to use a hosted libSQL database. For Postgres, change the storage in `app.ts` and use `createPusharyPostgresStore`.
+- Before you deploy, set [`server.auth`](https://mastra.ai/docs/auth/overview). Without it, anyone who can reach your server can approve a post through Mastra's own API.
 - In production, register the callback in [`@pushary/mastra`](https://github.com/Pushary/pushary-mastra#receive-and-reconcile-an-answer) for an instant reaction, and run the pass every minute as a safety net.
 
 ## Documentation

@@ -5,7 +5,7 @@ const blankAsMissing = (value: unknown) => (value === '' ? undefined : value);
 const optional = <Schema extends z.ZodType>(schema: Schema) => z.preprocess(blankAsMissing, schema);
 
 const settingsSchema = z.object({
-  PUSHARY_API_KEY: optional(z.string().optional()),
+  PUSHARY_API_KEY: optional(z.string().regex(/^\S+$/, 'Use the key without spaces or line breaks.').optional()),
   PUSHARY_BASE_URL: optional(z.url().optional()),
   APPROVER_IDS: optional(
     z
