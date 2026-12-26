@@ -1,0 +1,41 @@
+{
+  "name": "template-client-approvals-pushary",
+  "version": "1.0.0",
+  "description": "A Mastra agent writes a post, your client approves it on their phone, and only then is it published.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^22.22.0 || >=24.11.0"
+  },
+  "scripts": {
+    "dev": "mastra dev",
+    "build": "mastra build",
+    "start": "mastra start",
+    "connect": "node --env-file-if-exists=.env --experimental-strip-types scripts/connect-phone.ts",
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "format": "oxfmt .",
+    "format:check": "oxfmt --check ."
+  },
+  "dependencies": {
+    "@libsql/client": "^0.17.4",
+    "@mastra/core": "latest",
+    "@mastra/libsql": "latest",
+    "@mastra/loggers": "latest",
+    "@mastra/memory": "latest",
+    "@pushary/mastra": "^0.8.0",
+    "zod": "^4.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "mastra": "latest",
+    "oxfmt": "0.84.0",
+    "typescript": "^5.9.0"
+  },
+  "overrides": {
+    "readdir-glob": {
+      "minimatch": "^11.0.8"
+    }
+  },
+  "license": "MIT"
+}
