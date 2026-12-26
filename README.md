@@ -10,7 +10,7 @@ The person who has to say yes is often a client who has no login to your tools. 
 
 - Node.js 22.22 or later, or 24.11 or later.
 - **[OpenAI API key](https://platform.openai.com/api-keys)** for `OPENAI_API_KEY`. Set `MODEL` to use another provider that Mastra supports, together with that provider's key.
-- **[Pushary](https://pushary.com/sign-up?from=agent&plan=partner&utm_source=github&utm_medium=template&utm_campaign=template-client-approvals&utm_content=prerequisites) API key** for `PUSHARY_API_KEY`. Asking real people needs a Partner plan, from $99 a month, with a trial. To look around first, use a [sandbox key](https://pushary.com/docs/agents/embed-testing?utm_source=github&utm_medium=template&utm_campaign=template-client-approvals&utm_content=sandbox#api-sandbox) and set `SANDBOX_ANSWER`. A sandbox key asks nobody and answers by itself.
+- **[Pushary](https://pushary.com/sign-up?from=agent&plan=partner&utm_source=github&utm_medium=template&utm_campaign=template-client-approvals&utm_content=prerequisites) API key** for `PUSHARY_API_KEY`. Asking real people needs a Partner plan, from $99 a month, with a trial. To look around first, use a [sandbox key](https://pushary.com/docs/agents/embed-testing?utm_source=github&utm_medium=template&utm_campaign=template-client-approvals&utm_content=sandbox#api-sandbox) and set `SANDBOX_ANSWER`. A sandbox key asks nobody and answers by itself. It needs any paid Pushary plan or its trial.
 - A phone with the free Pushary app. The person who approves needs no Pushary account and pays nothing.
 
 You need no public address or tunnel. The server asks Pushary for answers, so it also works on your laptop.

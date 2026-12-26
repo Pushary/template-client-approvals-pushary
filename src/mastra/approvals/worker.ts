@@ -4,7 +4,10 @@ export const PHONE_APPROVALS_WORKER = 'phone-approvals';
 const PAUSE_BETWEEN_PASSES_MS = 2_000;
 const PAUSE_AFTER_A_FAILURE_MS = 30_000;
 
-/** Gets ready, then repeats one pass at a time until it is stopped. A failure is reported and tried again after a longer pause. */
+/**
+ * Gets ready, then repeats one pass at a time until it is stopped. A failure is reported and tried again after a longer pause.
+ * It pauses before the first pass too, because `mastra dev` hides whatever is logged together with its own start message.
+ */
 export class PhoneApprovalsWorker extends MastraWorker {
   readonly name = PHONE_APPROVALS_WORKER;
   private stopping?: AbortController;
@@ -44,12 +47,13 @@ export class PhoneApprovalsWorker extends MastraWorker {
 
   private async repeat(signal: AbortSignal): Promise<void> {
     let ready = false;
-    while (!signal.aborted) {
+    while (true) {
+      await pause(PAUSE_BETWEEN_PASSES_MS, signal);
+      if (signal.aborted) return;
       try {
         if (!ready) await this.prepare();
         ready = true;
         await this.pass();
-        await pause(PAUSE_BETWEEN_PASSES_MS, signal);
       } catch (error) {
         this.onFailure(error);
         await pause(PAUSE_AFTER_A_FAILURE_MS, signal);
